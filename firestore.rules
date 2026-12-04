@@ -1,0 +1,261 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Default-Deny Catch-All
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Reusable Hardened Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDateKey(dateKey) {
+      return dateKey is string && dateKey.size() == 10 && dateKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isEmailVerified() && request.auth.uid == userId;
+    }
+
+    // 3. Entity Validation Blueprints
+    function isValidPrayerLocation(loc) {
+      return loc is map
+        && loc.keys().hasAll(['cityId', 'name', 'lat', 'lng', 'method', 'asrJuristic'])
+        && loc.keys().hasOnly(['cityId', 'name', 'lat', 'lng', 'method', 'asrJuristic'])
+        && loc.cityId is string && loc.cityId.size() <= 40
+        && loc.name is string && loc.name.size() <= 80
+        && loc.lat is number && loc.lat >= -90 && loc.lat <= 90
+        && loc.lng is number && loc.lng >= -180 && loc.lng <= 180
+        && loc.method in ['karachi', 'mwl', 'isna', 'egypt', 'makkah']
+        && loc.asrJuristic in ['standard', 'hanafi'];
+    }
+
+    function isValidPreferences(prefs) {
+      return prefs is map
+        && prefs.keys().hasAll(['theme', 'soundEnabled', 'dailyDhikrTarget', 'language', 'prayerLocation'])
+        && prefs.keys().hasOnly(['theme', 'bgTheme', 'soundEnabled', 'dailyDhikrTarget', 'language', 'prayerLocation'])
+        && prefs.theme in ['light', 'dark']
+        && (!('bgTheme' in prefs) || prefs.bgTheme in ['emerald', 'gold', 'sapphire', 'rose', 'slate'])
+        && prefs.soundEnabled is bool
+        && prefs.dailyDhikrTarget is int && prefs.dailyDhikrTarget >= 1 && prefs.dailyDhikrTarget <= 100000
+        && prefs.language in ['en', 'ur']
+        && isValidPrayerLocation(prefs.prayerLocation);
+    }
+
+    function isValidPrayerCountMap(m) {
+      return m is map
+        && m.keys().hasAll(['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'])
+        && m.keys().hasOnly(['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'])
+        && m.fajr is int && m.fajr >= 0 && m.fajr <= 50000
+        && m.dhuhr is int && m.dhuhr >= 0 && m.dhuhr <= 50000
+        && m.asr is int && m.asr >= 0 && m.asr <= 50000
+        && m.maghrib is int && m.maghrib >= 0 && m.maghrib <= 50000
+        && m.isha is int && m.isha >= 0 && m.isha <= 50000;
+    }
+
+    function isValidQadaUmri(q) {
+      return q is map
+        && q.keys().hasAll(['targets', 'completed'])
+        && q.keys().hasOnly(['targets', 'completed'])
+        && isValidPrayerCountMap(q.targets)
+        && isValidPrayerCountMap(q.completed);
+    }
+
+    function isValidQuranKhatam(qk) {
+      return qk is map
+        && qk.keys().hasAll(['completedJuz', 'khatamCount'])
+        && qk.keys().hasOnly(['completedJuz', 'khatamCount'])
+        && qk.khatamCount is int && qk.khatamCount >= 0 && qk.khatamCount <= 5000
+        && qk.completedJuz is list
+        && qk.completedJuz.size() <= 30
+        && (qk.completedJuz.size() == 0 || (qk.completedJuz[0] is int && qk.completedJuz[0] >= 1 && qk.completedJuz[0] <= 30));
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'photoURL', 'preferences', 'qadaUmri', 'quranKhatam', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'photoURL', 'preferences', 'qadaUmri', 'quranKhatam', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && data.displayName is string && data.displayName.size() <= 100
+        && data.email is string && data.email.size() <= 160
+        && data.photoURL is string && data.photoURL.size() <= 500
+        && isValidPreferences(data.preferences)
+        && isValidQadaUmri(data.qadaUmri)
+        && isValidQuranKhatam(data.quranKhatam)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPrayerEntry(entry) {
+      return entry is map
+        && entry.keys().hasAll(['status'])
+        && entry.keys().hasOnly(['status', 'updatedAt'])
+        && entry.status in ['pending', 'prayed', 'missed', 'qada']
+        && (!('updatedAt' in entry) || (entry.updatedAt is string && entry.updatedAt.size() <= 40));
+    }
+
+    function isValidDailyPrayers(prayers) {
+      return prayers is map
+        && prayers.keys().hasAll(['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'])
+        && prayers.keys().hasOnly(['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'])
+        && isValidPrayerEntry(prayers.fajr)
+        && isValidPrayerEntry(prayers.dhuhr)
+        && isValidPrayerEntry(prayers.asr)
+        && isValidPrayerEntry(prayers.maghrib)
+        && isValidPrayerEntry(prayers.isha);
+    }
+
+    function isValidDailyDhikr(dhikr) {
+      return dhikr is map
+        && dhikr.keys().hasAll(['subhanallah', 'alhamdulillah', 'allahuakbar', 'durood'])
+        && dhikr.keys().hasOnly(['subhanallah', 'alhamdulillah', 'allahuakbar', 'durood'])
+        && dhikr.subhanallah is int && dhikr.subhanallah >= 0 && dhikr.subhanallah <= 1000000
+        && dhikr.alhamdulillah is int && dhikr.alhamdulillah >= 0 && dhikr.alhamdulillah <= 1000000
+        && dhikr.allahuakbar is int && dhikr.allahuakbar >= 0 && dhikr.allahuakbar <= 1000000
+        && dhikr.durood is int && dhikr.durood >= 0 && dhikr.durood <= 1000000;
+    }
+
+    function isValidDailyRecord(data, userId, dateKey) {
+      return data.keys().hasAll(['uid', 'date', 'prayers', 'dhikr', 'customDhikr', 'azkar', 'quranPages', 'note', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'date', 'prayers', 'dhikr', 'customDhikr', 'azkar', 'quranPages', 'note', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && isValidDateKey(data.date)
+        && data.date == dateKey
+        && isValidDailyPrayers(data.prayers)
+        && isValidDailyDhikr(data.dhikr)
+        && data.customDhikr is map && data.customDhikr.size() <= 30
+        && data.azkar is map && data.azkar.size() <= 30
+        && data.quranPages is int && data.quranPages >= 0 && data.quranPages <= 5000
+        && data.note is string && data.note.size() <= 2000
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCustomDhikr(data, userId, customId) {
+      return data.keys().hasAll(['uid', 'id', 'name', 'arabic', 'dailyTarget', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'id', 'name', 'arabic', 'dailyTarget', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && isValidId(data.id)
+        && data.id == customId
+        && data.id.size() <= 64
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 60
+        && data.arabic is string && data.arabic.size() <= 120
+        && data.dailyTarget is int && data.dailyTarget >= 1 && data.dailyTarget <= 10000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Master Gate helper verifying parent UserProfile ownership
+    function hasOwnedParentUser(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId))
+        && get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+    }
+
+    // 4. Collection Rules
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isVerifiedOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'email',
+          'photoURL',
+          'preferences',
+          'qadaUmri',
+          'quranKhatam',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && isVerifiedOwner(userId);
+
+      match /dailyRecords/{dateKey} {
+        allow get: if isValidId(userId) && isValidDateKey(dateKey) && isVerifiedOwner(userId);
+        allow list: if isValidId(userId) && isVerifiedOwner(userId) && existing().uid == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidDateKey(dateKey)
+          && isVerifiedOwner(userId)
+          && isValidDailyRecord(incoming(), userId, dateKey)
+          && incoming().updatedAt == request.time
+          && hasOwnedParentUser(userId);
+        allow update: if isValidId(userId)
+          && isValidDateKey(dateKey)
+          && isVerifiedOwner(userId)
+          && isValidDailyRecord(incoming(), userId, dateKey)
+          && incoming().uid == existing().uid
+          && incoming().date == existing().date
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'prayers',
+            'dhikr',
+            'customDhikr',
+            'azkar',
+            'quranPages',
+            'note',
+            'updatedAt'
+          ])
+          && hasOwnedParentUser(userId);
+        allow delete: if isValidId(userId) && isValidDateKey(dateKey) && isVerifiedOwner(userId);
+      }
+
+      match /customDhikr/{customId} {
+        allow get: if isValidId(userId) && isValidId(customId) && isVerifiedOwner(userId);
+        allow list: if isValidId(userId) && isVerifiedOwner(userId) && existing().uid == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(customId)
+          && isVerifiedOwner(userId)
+          && isValidCustomDhikr(incoming(), userId, customId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasOwnedParentUser(userId);
+        allow update: if isValidId(userId)
+          && isValidId(customId)
+          && isVerifiedOwner(userId)
+          && isValidCustomDhikr(incoming(), userId, customId)
+          && incoming().uid == existing().uid
+          && incoming().id == existing().id
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name',
+            'arabic',
+            'dailyTarget',
+            'updatedAt'
+          ])
+          && hasOwnedParentUser(userId);
+        allow delete: if isValidId(userId) && isValidId(customId) && isVerifiedOwner(userId);
+      }
+    }
+  }
+}

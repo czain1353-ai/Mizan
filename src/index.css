@@ -1,0 +1,333 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Playfair Display', Georgia, serif;
+    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --font-arabic: 'Amiri', 'Traditional Arabic', serif;
+
+    /* Default Background Theme: Madinah Emerald (Light) */
+    --bg-canvas: #F4F2EC;
+    --bg-aura-top: rgba(16, 85, 57, 0.085);
+    --bg-aura-bottom: rgba(180, 130, 45, 0.065);
+    --lattice-svg: url("data:image/svg+xml,%3Csvg width='64' height='64' viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%230F5132' stroke-opacity='0.055' stroke-width='0.8'%3E%3Cpath d='M32 4L40 24L60 32L40 40L32 60L24 40L4 32L24 24Z'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3C/g%3E%3C/svg%3E");
+    --surface-card: #FCFBF8;
+    --surface-glass: rgba(252, 251, 248, 0.92);
+    --surface-drawer: #FCFBF8;
+    --surface-border: #E4E2DA;
+    --hero-base: #062E22;
+    --hero-wash: linear-gradient(to top, rgba(6, 20, 15, 0.94), rgba(7, 28, 20, 0.66) 55%, rgba(6, 78, 59, 0.35));
+    --text-main: #0E1713;
+  }
+
+  .dark:root {
+    /* Default Background Theme: Madinah Emerald (Dark) */
+    --bg-canvas: #060D0B;
+    --bg-aura-top: rgba(16, 120, 82, 0.15);
+    --bg-aura-bottom: rgba(212, 175, 55, 0.07);
+    --lattice-svg: url("data:image/svg+xml,%3Csvg width='64' height='64' viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23D4AF37' stroke-opacity='0.055' stroke-width='0.8'%3E%3Cpath d='M32 4L40 24L60 32L40 40L32 60L24 40L4 32L24 24Z'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3C/g%3E%3C/svg%3E");
+    --surface-card: #0F1A17;
+    --surface-glass: rgba(10, 20, 17, 0.92);
+    --surface-drawer: #0D1714;
+    --surface-border: #1B2D27;
+    --hero-base: #041E16;
+    --hero-wash: linear-gradient(to top, rgba(6, 20, 15, 0.95), rgba(7, 28, 20, 0.68) 55%, rgba(6, 78, 59, 0.36));
+    --text-main: #F1F6F3;
+  }
+
+  /* Theme 2: Haramain Royal Gold & Sandstone */
+  :root[data-bg-theme="gold"] {
+    --bg-canvas: #F6EFE0;
+    --bg-aura-top: rgba(180, 118, 22, 0.15);
+    --bg-aura-bottom: rgba(140, 82, 18, 0.09);
+    --lattice-svg: url("data:image/svg+xml,%3Csvg width='64' height='64' viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%239A6B16' stroke-opacity='0.08' stroke-width='0.8'%3E%3Cpath d='M32 4L40 24L60 32L40 40L32 60L24 40L4 32L24 24Z'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3C/g%3E%3C/svg%3E");
+    --surface-card: #FFFDF7;
+    --surface-glass: rgba(255, 252, 244, 0.92);
+    --surface-drawer: #FFFDF7;
+    --surface-border: #E7DBBE;
+    --hero-base: #2B1C08;
+    --hero-wash: linear-gradient(to top, rgba(28, 18, 5, 0.94), rgba(49, 31, 9, 0.67) 55%, rgba(120, 76, 16, 0.36));
+  }
+
+  .dark:root[data-bg-theme="gold"] {
+    --bg-canvas: #120D06;
+    --bg-aura-top: rgba(217, 155, 38, 0.18);
+    --bg-aura-bottom: rgba(161, 98, 7, 0.11);
+    --lattice-svg: url("data:image/svg+xml,%3Csvg width='64' height='64' viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23F5B942' stroke-opacity='0.068' stroke-width='0.8'%3E%3Cpath d='M32 4L40 24L60 32L40 40L32 60L24 40L4 32L24 24Z'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3C/g%3E%3C/svg%3E");
+    --surface-card: #1B140A;
+    --surface-glass: rgba(21, 15, 8, 0.93);
+    --surface-drawer: #171108;
+    --surface-border: #332613;
+    --hero-base: #211505;
+    --hero-wash: linear-gradient(to top, rgba(24, 15, 4, 0.95), rgba(44, 28, 7, 0.7) 55%, rgba(105, 65, 12, 0.36));
+  }
+
+  /* Theme 3: Quba Midnight Sapphire & Marble */
+  :root[data-bg-theme="sapphire"] {
+    --bg-canvas: #ECF1F8;
+    --bg-aura-top: rgba(30, 77, 140, 0.13);
+    --bg-aura-bottom: rgba(14, 116, 144, 0.085);
+    --lattice-svg: url("data:image/svg+xml,%3Csvg width='64' height='64' viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%231E4D8C' stroke-opacity='0.07' stroke-width='0.8'%3E%3Cpath d='M32 4L40 24L60 32L40 40L32 60L24 40L4 32L24 24Z'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3C/g%3E%3C/svg%3E");
+    --surface-card: #F9FBFF;
+    --surface-glass: rgba(248, 251, 255, 0.92);
+    --surface-drawer: #F9FBFF;
+    --surface-border: #D2DFEE;
+    --hero-base: #0B1B3B;
+    --hero-wash: linear-gradient(to top, rgba(7, 16, 38, 0.94), rgba(14, 30, 68, 0.68) 55%, rgba(28, 63, 128, 0.36));
+  }
+
+  .dark:root[data-bg-theme="sapphire"] {
+    --bg-canvas: #060B16;
+    --bg-aura-top: rgba(37, 99, 235, 0.2);
+    --bg-aura-bottom: rgba(14, 165, 233, 0.1);
+    --lattice-svg: url("data:image/svg+xml,%3Csvg width='64' height='64' viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%2360A5FA' stroke-opacity='0.068' stroke-width='0.8'%3E%3Cpath d='M32 4L40 24L60 32L40 40L32 60L24 40L4 32L24 24Z'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3C/g%3E%3C/svg%3E");
+    --surface-card: #0C1526;
+    --surface-glass: rgba(9, 16, 31, 0.93);
+    --surface-drawer: #0A1222;
+    --surface-border: #1B2C4D;
+    --hero-base: #07122B;
+    --hero-wash: linear-gradient(to top, rgba(6, 13, 31, 0.95), rgba(12, 26, 58, 0.7) 55%, rgba(25, 56, 118, 0.38));
+  }
+
+  /* Theme 4: Andalusian Rose Stone & Garnet */
+  :root[data-bg-theme="rose"] {
+    --bg-canvas: #F6ECEF;
+    --bg-aura-top: rgba(159, 43, 72, 0.12);
+    --bg-aura-bottom: rgba(180, 108, 42, 0.08);
+    --lattice-svg: url("data:image/svg+xml,%3Csvg width='64' height='64' viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%239F2B48' stroke-opacity='0.068' stroke-width='0.8'%3E%3Cpath d='M32 4L40 24L60 32L40 40L32 60L24 40L4 32L24 24Z'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3C/g%3E%3C/svg%3E");
+    --surface-card: #FFFAFB;
+    --surface-glass: rgba(255, 250, 251, 0.92);
+    --surface-drawer: #FFFAFB;
+    --surface-border: #EAD6DC;
+    --hero-base: #300E1A;
+    --hero-wash: linear-gradient(to top, rgba(31, 9, 17, 0.94), rgba(53, 15, 29, 0.68) 55%, rgba(116, 26, 55, 0.36));
+  }
+
+  .dark:root[data-bg-theme="rose"] {
+    --bg-canvas: #14090D;
+    --bg-aura-top: rgba(190, 49, 86, 0.19);
+    --bg-aura-bottom: rgba(212, 175, 55, 0.07);
+    --lattice-svg: url("data:image/svg+xml,%3Csvg width='64' height='64' viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23FB7185' stroke-opacity='0.065' stroke-width='0.8'%3E%3Cpath d='M32 4L40 24L60 32L40 40L32 60L24 40L4 32L24 24Z'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3C/g%3E%3C/svg%3E");
+    --surface-card: #1D0F14;
+    --surface-glass: rgba(22, 11, 15, 0.93);
+    --surface-drawer: #190C11;
+    --surface-border: #381C26;
+    --hero-base: #260A14;
+    --hero-wash: linear-gradient(to top, rgba(26, 7, 14, 0.95), rgba(46, 13, 25, 0.7) 55%, rgba(102, 22, 48, 0.38));
+  }
+
+  /* Theme 5: Aqsa Silver Ashlar & Obsidian */
+  :root[data-bg-theme="slate"] {
+    --bg-canvas: #ECEFF3;
+    --bg-aura-top: rgba(51, 65, 85, 0.11);
+    --bg-aura-bottom: rgba(100, 116, 139, 0.085);
+    --lattice-svg: url("data:image/svg+xml,%3Csvg width='64' height='64' viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23334155' stroke-opacity='0.065' stroke-width='0.8'%3E%3Cpath d='M32 4L40 24L60 32L40 40L32 60L24 40L4 32L24 24Z'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3C/g%3E%3C/svg%3E");
+    --surface-card: #FAFBFC;
+    --surface-glass: rgba(250, 251, 252, 0.92);
+    --surface-drawer: #FAFBFC;
+    --surface-border: #D7DEE7;
+    --hero-base: #161E29;
+    --hero-wash: linear-gradient(to top, rgba(13, 17, 23, 0.94), rgba(25, 33, 44, 0.68) 55%, rgba(56, 70, 89, 0.38));
+  }
+
+  .dark:root[data-bg-theme="slate"] {
+    --bg-canvas: #090B0E;
+    --bg-aura-top: rgba(148, 163, 184, 0.14);
+    --bg-aura-bottom: rgba(212, 175, 55, 0.055);
+    --lattice-svg: url("data:image/svg+xml,%3Csvg width='64' height='64' viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23CBD5E1' stroke-opacity='0.055' stroke-width='0.8'%3E%3Cpath d='M32 4L40 24L60 32L40 40L32 60L24 40L4 32L24 24Z'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3C/g%3E%3C/svg%3E");
+    --surface-card: #12161D;
+    --surface-glass: rgba(13, 16, 22, 0.93);
+    --surface-drawer: #101319;
+    --surface-border: #252C37;
+    --hero-base: #0E131B;
+    --hero-wash: linear-gradient(to top, rgba(10, 13, 18, 0.95), rgba(20, 26, 35, 0.7) 55%, rgba(48, 60, 77, 0.38));
+  }
+
+  html {
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    touch-action: pan-x pan-y;
+    overscroll-behavior: contain;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-main);
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    touch-action: pan-x pan-y;
+    overscroll-behavior-y: contain;
+    overflow-x: clip;
+    -webkit-overflow-scrolling: touch;
+    transition: background-color 220ms ease, color 180ms ease;
+  }
+
+  .dark body {
+    letter-spacing: 0.01em;
+  }
+
+  button,
+  a,
+  summary,
+  [role="button"],
+  input,
+  select,
+  textarea,
+  label {
+    touch-action: manipulation;
+  }
+
+  @media (max-width: 768px), (pointer: coarse) {
+    input,
+    select,
+    textarea {
+      font-size: 16px;
+    }
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.font-arabic {
+  font-family: var(--font-arabic);
+  font-weight: 700;
+}
+
+.hero-title-shadow {
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.72), 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+
+[lang="ur"] body,
+.font-urdu {
+  font-family: 'Noto Nastaliq Urdu', 'Amiri', 'Plus Jakarta Sans', sans-serif;
+  font-weight: 600;
+  line-height: 1.9;
+}
+
+[lang="ur"] .font-display {
+  font-family: 'Noto Nastaliq Urdu', 'Amiri', serif;
+  font-weight: 700;
+  line-height: 1.85;
+  letter-spacing: 0;
+}
+
+[lang="ur"] .text-xs,
+[lang="ur"] .text-sm {
+  line-height: 1.85;
+  font-weight: 600;
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Dynamic Background Theme & Islamic 8-Fold Lattice Color System */
+.islamic-lattice-bg {
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(ellipse 85% 48% at 50% -10%, var(--bg-aura-top), transparent 72%),
+    radial-gradient(ellipse 65% 42% at 100% 100%, var(--bg-aura-bottom), transparent 68%),
+    var(--lattice-svg);
+  background-size: 100% 100%, 100% 100%, 64px 64px;
+  transition: background-color 240ms ease;
+}
+
+.theme-glass {
+  background-color: var(--surface-glass);
+  border-color: var(--surface-border);
+  transition: background-color 240ms ease, border-color 240ms ease;
+}
+
+.theme-drawer {
+  background-color: var(--surface-drawer);
+  border-color: var(--surface-border);
+  transition: background-color 240ms ease, border-color 240ms ease;
+}
+
+.card-elevated {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    0 2px 6px rgba(13, 35, 25, 0.04),
+    0 16px 36px -18px rgba(13, 35, 25, 0.12);
+  transition: background-color 240ms ease, border-color 240ms ease;
+}
+
+.card-elevated:not(.bg-emerald-950) {
+  background-color: var(--surface-card);
+  border-color: var(--surface-border);
+}
+
+.card-elevated.bg-emerald-950 {
+  background-color: var(--hero-base);
+}
+
+.hero-theme-wash {
+  background: var(--hero-wash);
+  transition: background 240ms ease;
+}
+
+.dark .card-elevated {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.045),
+    0 4px 12px rgba(0, 0, 0, 0.35),
+    0 20px 44px -18px rgba(0, 0, 0, 0.6);
+}
+
+.astrolabe-orb {
+  box-shadow:
+    inset 0 2px 8px rgba(255, 255, 255, 0.85),
+    inset 0 -8px 20px rgba(6, 78, 59, 0.08),
+    0 14px 32px -12px rgba(6, 78, 59, 0.25);
+}
+
+.dark .astrolabe-orb {
+  box-shadow:
+    inset 0 2px 10px rgba(255, 255, 255, 0.05),
+    inset 0 -10px 24px rgba(0, 0, 0, 0.6),
+    0 18px 36px -12px rgba(0, 0, 0, 0.7);
+}
+
+/* Hide scrollbars cleanly for horizontal date scroller */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Optimize large interactive grids (1-1000 Tasbih) for 60fps mobile scroll */
+.tasbih-grid-scroll {
+  contain: layout style;
+  -webkit-overflow-scrolling: touch;
+}
+
+.tasbih-grid-cell {
+  content-visibility: auto;
+  contain-intrinsic-size: 44px;
+}

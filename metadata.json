@@ -1,0 +1,6 @@
+{
+  "name": "Mizan — Islamic Daily Companion",
+  "description": "A daily Islamic companion for tracking the five obligatory prayers, logging dhikr with an interactive 1 to 1000 tasbih grid, and monitoring long-term spiritual consistency.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": []
+}

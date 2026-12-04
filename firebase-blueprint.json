@@ -1,0 +1,198 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile, worship preferences, Qada-e-Umri state, and Quran Khatam progress.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the account owner.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name.",
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified account email address.",
+          "maxLength": 160
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Optional profile photo URL.",
+          "maxLength": 500
+        },
+        "preferences": {
+          "type": "object",
+          "description": "App light/dark mode, background color theme (bgTheme), language, sound, daily target, and prayer location settings."
+        },
+        "qadaUmri": {
+          "type": "object",
+          "description": "Qada-e-Umri missed prayer targets and completed counts."
+        },
+        "quranKhatam": {
+          "type": "object",
+          "description": "Quran 30-Juz completion array (max 30 items) and total Khatam count."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest profile update."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "preferences",
+        "qadaUmri",
+        "quranKhatam",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DailyRecordDoc": {
+      "title": "DailyRecordDoc",
+      "description": "A single day's prayer diary, dhikr counts, Masnoon Azkar progress, Quran pages, and reflection note.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "string",
+          "description": "Local calendar date key in YYYY-MM-DD format.",
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "prayers": {
+          "type": "object",
+          "description": "Completion status for Fajr, Dhuhr, Asr, Maghrib, and Isha."
+        },
+        "dhikr": {
+          "type": "object",
+          "description": "Counts for SubhanAllah, Alhamdulillah, Allahu Akbar, and Durood Sharif."
+        },
+        "customDhikr": {
+          "type": "object",
+          "description": "Map of custom Wazifa IDs to daily counts."
+        },
+        "azkar": {
+          "type": "object",
+          "description": "Map of Masnoon Azkar IDs to completed counts."
+        },
+        "quranPages": {
+          "type": "number",
+          "description": "Number of Quran pages read on this date."
+        },
+        "note": {
+          "type": "string",
+          "description": "Personal daily reflection note.",
+          "maxLength": 2000
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest modification."
+        }
+      },
+      "required": [
+        "uid",
+        "date",
+        "prayers",
+        "dhikr",
+        "customDhikr",
+        "azkar",
+        "quranPages",
+        "note",
+        "updatedAt"
+      ]
+    },
+    "CustomDhikrDoc": {
+      "title": "CustomDhikrDoc",
+      "description": "A user-defined custom Wazifa or personal dhikr item.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "id": {
+          "type": "string",
+          "description": "Custom dhikr document identifier.",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the Wazifa.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "arabic": {
+          "type": "string",
+          "description": "Optional Arabic text for the Wazifa.",
+          "maxLength": 120
+        },
+        "dailyTarget": {
+          "type": "number",
+          "description": "Daily target count (1 to 10000)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of update."
+        }
+      },
+      "required": [
+        "uid",
+        "id",
+        "name",
+        "arabic",
+        "dailyTarget",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Owner-private profile, preferences, Qada-e-Umri, and Quran Khatam state."
+    },
+    "/users/{userId}/dailyRecords/{dateKey}": {
+      "schema": {
+        "$ref": "#/entities/DailyRecordDoc"
+      },
+      "description": "Per-date worship diary records owned by the user."
+    },
+    "/users/{userId}/customDhikr/{customId}": {
+      "schema": {
+        "$ref": "#/entities/CustomDhikrDoc"
+      },
+      "description": "User-created custom Wazifa & Azkar items."
+    }
+  }
+}
